@@ -1,0 +1,371 @@
+<div class="dashboard-layout">
+  <!-- Hero Banner -->
+  <div class="hero-banner">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-emoji">🍳</span>
+        <span>Ma Cuisine</span>
+      </div>
+      <h1 class="hero-title">
+        Mes <span class="title-highlight">Recettes</span>
+      </h1>
+      <p class="hero-subtitle">{{ recipes.length || 0 }} délicieuses créations culinaires</p>
+    </div>
+  </div>
+  <p-toast />
+
+  <!-- Main Content with Sidebar Filter -->
+  <div class="main-content-wrapper">
+    <!-- Recipes Grid Section -->
+    <div class="recipes-section">
+      <!-- Search Bar -->
+      <div class="search-bar-container">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            placeholder="Rechercher une recette par nom, ingrédient..." 
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            class="search-input"
+          >
+        </div>
+        <button class="mobile-filter-btn" (click)="showMobileFilters = !showMobileFilters">
+          <span>⚙️</span> Filtres
+        </button>
+      </div>
+      
+
+      <!-- Active Filters Chips -->
+      @if (hasActiveFilters()) {
+        <div class="active-filters-chips">
+          <span class="filter-chip-active" *ngIf="filter.Category">
+            {{ filter.Category }}
+            <button (click)="clearFilter('Category')">×</button>
+          </span>
+          <span class="filter-chip-active" *ngIf="filter.Difficulty">
+            {{ getDifficultyIcon(filter.Difficulty) }} {{ filter.Difficulty }}
+            <button (click)="clearFilter('Difficulty')">×</button>
+          </span>
+          <span class="filter-chip-active" *ngIf="filter.Cuisine">
+            {{ filter.Cuisine }}
+            <button (click)="clearFilter('Cuisine')">×</button>
+          </span>
+          <span class="filter-chip-active" *ngIf="filter.MaxCalories">
+            🔥 ≤{{ filter.MaxCalories }} kcal
+            <button (click)="clearFilter('MaxCalories')">×</button>
+          </span>
+          <span class="filter-chip-active" *ngIf="filter.MaxPreparationTime">
+            ⏱️ ≤{{ filter.MaxPreparationTime }} min
+            <button (click)="clearFilter('MaxPreparationTime')">×</button>
+          </span>
+          <button class="clear-filters-btn" (click)="clearAllFilters()">Effacer tout</button>
+        </div>
+      }
+
+      <!-- Recipes Grid -->
+      @if (paginatedRecipes.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🍽️</div>
+          <h3>Aucune recette trouvée</h3>
+          <p>Commencez par créer votre première recette</p>
+          <button class="create-first-btn" routerLink="/user/recipes/new">
+            ✨ Créer une recette
+          </button>
+        </div>
+      } @else {
+        <div class="recipes-grid">
+          @for (recipe of paginatedRecipes; track recipe.id) {
+            <div class="recipe-card" (click)="openRecipe(recipe)">
+              <div class="card-badge" [style.background]="getDifficultyColor(recipe.difficulty)">
+                {{ getDifficultyIcon(recipe.difficulty) }}
+              </div>
+              
+              <div class="card-image-wrapper">
+                <img [src]="recipe.imagePath" [alt]="recipe.title" class="card-image">
+                <div class="image-overlay">
+                  <button class="quick-view-btn" (click)="openRecipe(recipe); $event.stopPropagation()">
+                    Voir détails
+                  </button>
+                </div>
+              </div>
+              
+              <div class="card-content">
+                <div class="card-header">
+                  <span class="recipe-category">{{ recipe.categories }}</span>
+                  <div class="recipe-price">
+                    <span class="price-icon">💰</span>
+                    <span>{{ recipe.estimedcost }} DT</span>
+                  </div>
+                </div>
+                
+                <h3 class="recipe-title">{{ recipe.title }}</h3>
+                <p class="recipe-description">{{ truncateText(recipe.description, 70) }}</p>
+                
+                <div class="recipe-meta">
+                  <div class="meta-item">
+                    <span>⏱️</span>
+                    <span>{{ recipe.preparationTime }} min</span>
+                  </div>
+                  <div class="meta-item">
+                    <span>🔥</span>
+                    <span>{{ recipe.calories }} kcal</span>
+                  </div>
+                  <div class="meta-item">
+                    @if(recipe.matched === recipe.total){
+                      <span>✅</span>
+                      <span class="bg-succes">{{ recipe.matched }} / {{ recipe.total }}</span>
+                    }@else {
+                      <span>🛒</span>
+                      <span class="bg-danger">{{ recipe.matched }} / {{ recipe.total }}</span>
+                    }                    
+                    
+                  </div>                  
+                </div>
+                
+                <div class="card-footer">
+                  <div class="cuisine-info">
+                    <span class="cuisine-flag" [class.tunisia]="recipe.cuisine === 'Tunisienne'"
+                          [class.italy]="recipe.cuisine === 'Italienne'"
+                          [class.japan]="recipe.cuisine === 'Japonaise'"></span>
+                    <span>{{ recipe.cuisine }}</span>
+                  </div>
+                  <div class="view-hint">
+                    Voir <span>→</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+            ←
+          </button>
+          
+          <div class="page-numbers">
+            @for (page of visiblePages; track page) {
+              <button 
+                class="page-number" 
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          </div>
+          
+          <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+            →
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Fixed Sidebar Filter -->
+    <div class="filters-sidebar" [class.mobile-open]="showMobileFilters">
+      <div class="sidebar-header">
+        <h3>⚙️ Filtres</h3>
+        <button class="close-filters" (click)="showMobileFilters = false">×</button>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">🍽️ Catégorie</label>
+        <div class="filter-options">
+          @for (category of categories; track category) {
+            <button 
+              class="filter-option"
+              [class.active]="filter.Category === category"
+              (click)="selectCategory(category)"
+            >
+              {{ category }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">⭐ Difficulté</label>
+        <div class="filter-options">
+          @for (diff of difficulty; track diff) {
+            <button 
+              class="filter-option"
+              [class.active]="filter.Difficulty === diff"
+              (click)="selectDifficulty(diff)"
+            >
+              {{ getDifficultyIcon(diff) }} {{ diff }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">🌍 Cuisine</label>
+        <div class="filter-options">
+          @for (cui of cuisine; track cui) {
+            <button 
+              class="filter-option"
+              [class.active]="filter.Cuisine === cui"
+              (click)="selectCuisine(cui)"
+            >
+              {{ cui }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">🔥 Calories max</label>
+        <div class="filter-options">
+          @for (cal of maxCalories; track cal) {
+            <button 
+              class="filter-option"
+              [class.active]="filter.MaxCalories === cal"
+              (click)="selectCalories(cal)"
+            >
+              ≤ {{ cal }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">⏱️ Temps max</label>
+        <div class="filter-options">
+          @for (prep of maxPreparationtime; track prep) {
+            <button 
+              class="filter-option"
+              [class.active]="filter.MaxPreparationTime === prep"
+              (click)="selectTime(prep)"
+            >
+              ≤ {{ prep }} min
+            </button>
+          }
+        </div>
+      </div>
+
+      <button class="reset-filters" (click)="clearAllFilters()">
+        🔄 Réinitialiser
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modern Modal (same as before) -->
+@if (isModalOpen && selectedRecipe) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeModal()">✕</button>
+      
+      <div class="modal-grid">
+        <div class="modal-left">
+          <div class="modal-image-wrapper">
+            <img [src]="selectedRecipe.imagePath" [alt]="selectedRecipe.title" class="modal-image">
+            <div class="modal-difficulty" [style.background]="getDifficultyColor(selectedRecipe.difficulty)">
+              {{ getDifficultyIcon(selectedRecipe.difficulty) }} {{ selectedRecipe.difficulty }}
+            </div>
+          </div>
+          
+          <div class="modal-stats">
+            <div class="modal-stat">
+              <span class="stat-emoji">⏱️</span>
+              <div>
+                <div class="stat-value">{{ selectedRecipe.preparationTime }}</div>
+                <div class="stat-label">Minutes</div>
+              </div>
+            </div>
+            <div class="modal-stat">
+              <span class="stat-emoji">🔥</span>
+              <div>
+                <div class="stat-value">{{ selectedRecipe.calories }}</div>
+                <div class="stat-label">Calories</div>
+              </div>
+            </div>
+            <div class="modal-stat">
+              <span class="stat-emoji">💰</span>
+              <div>
+                <div class="stat-value">{{ selectedRecipe.estimedcost }}</div>
+                <div class="stat-label">DT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-right">
+          <div class="modal-category">{{ selectedRecipe.categories }} • {{ selectedRecipe.cuisine }}</div>
+          <h2 class="modal-title">{{ selectedRecipe.title }}</h2>
+          <p class="modal-description">{{ selectedRecipe.description }}</p>
+          
+          <div class="modal-tabs">
+            <button class="tab-btn" [class.active]="activeTab === 'ingredients'" (click)="activeTab = 'ingredients'">
+              🍽️ Ingrédients
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'instructions'" (click)="activeTab = 'instructions'">
+              👨‍🍳 Instructions
+            </button>
+            @if(selectedRecipe.missing?.length > 0) {
+            <button class="tab-btn" [class.active]="activeTab === 'missing'" (click)="activeTab = 'missing'">
+              � Missing ({{ selectedRecipe.missing.length }})
+            </button>
+          }
+          </div>
+
+          @if (activeTab === 'missing') {
+            <div class="ingredients-list">
+              @for (ing of selectedRecipe.missing; track ing.id) {
+                <div class="ingredient-item">
+                  <span class="ingredient-bullet">{{ ing.icons}}</span>
+                  <span class="ingredient-quantity">{{ ing.quantity }} {{ ing.unit || '' }}</span>
+                  <span class="ingredient-name">{{ ing.name }}</span>
+                  <span><button class="btn btn-summary" (click)="addMissingIngredientToPanier(ing.id,ing.quantity,'Unshipped')">Ajoute au Panier </button></span>
+                </div>
+              }
+            </div>
+          }
+          
+          @if (activeTab === 'ingredients') {
+            <div class="ingredients-list">
+              @for (ing of selectedRecipe.ingredients; track ing.name) {
+                <div class="ingredient-item">
+                  <span class="ingredient-bullet">{{ ing.icons}}</span>
+                  <span class="ingredient-quantity">{{ ing.quantity }} {{ ing.unit || '' }}</span>
+                  <span class="ingredient-name">{{ ing.name }}</span>
+                </div>
+              }
+            </div>
+          }
+          
+          @if (activeTab === 'instructions') {
+            <div class="instructions-container">
+              <div class="progress-bar-container">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" [style.width.%]="completionPercentage"></div>
+                </div>
+                <div class="progress-text">{{ completedSteps }}/{{ totalSteps }} étapes</div>
+              </div>
+              
+              <div class="steps-list">
+                @for (step of parsedInstructions; track $index) {
+                  <div class="step-item" [class.completed]="step.completed">
+                    <div class="step-checkbox" (click)="toggleStep($index)">
+                      <div class="checkbox">{{ step.completed ? '✓' : '○' }}</div>
+                    </div>
+                    <div class="step-content">
+                      <div class="step-num">Étape {{ $index + 1 }}</div>
+                      <div class="step-desc">{{ step.text }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

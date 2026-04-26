@@ -1,0 +1,321 @@
+<div class="recipe-creator">
+  <!-- Hero Section with Gradient Background -->
+  <div class="recipe-hero">
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-emoji">🍳</span>
+        <span>Création Culinaire</span>
+      </div>
+      <h1 class="hero-title">
+        Créez votre 
+        <span class="title-highlight">chef-d'œuvre</span>
+      </h1>
+      <p class="hero-subtitle">Partagez votre passion et inspirez la communauté</p>
+    </div>
+  </div>
+
+  <!-- Modern Stepper -->
+  <div class="stepper-container">
+    <div class="stepper-wrapper">
+      @for (step of steps; track step.number) {
+        <div class="stepper-item" [class.active]="currentStep >= step.number" [class.completed]="currentStep > step.number">
+          <div class="step-circle">
+            @if (currentStep > step.number) {
+              <span class="step-check">✓</span>
+            } @else {
+              <span class="step-number">{{ step.number }}</span>
+            }
+            <div class="step-pulse" [class.active]="currentStep === step.number"></div>
+          </div>
+          <div class="step-info">
+            <span class="step-label">{{ step.label }}</span>
+            <span class="step-title">{{ step.title }}</span>
+          </div>
+          @if (!$last) {
+            <div class="step-connector" [class.active]="currentStep > step.number"></div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Main Form Card -->
+  <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form-card">
+    <div class="form-container">
+      
+      <!-- STEP 1: Basic Information -->
+      @if (currentStep === 1) {
+        <div class="step-panel fade-slide-in">
+          <!-- Image Upload Section -->
+          <div class="form-group-modern image-upload-group">
+            <label class="form-label-modern">
+              <span class="label-icon">🖼️</span>
+              Image de la recette
+              <span class="required-badge">Requis</span>
+            </label>
+          
+            <input 
+              type="text" 
+              formControlName="image"
+              placeholder="Ou collez l'URL de l'image ici..."
+              class="image-url-input"
+              [class.error]="recipeForm.get('image')?.invalid && recipeForm.get('image')?.touched"
+            >
+            @if (recipeForm.get('image')?.invalid && recipeForm.get('image')?.touched) {
+              <div class="error-message-modern">
+                <span>⚠️</span> Une image est requise
+              </div>
+            }
+          </div>
+
+          <!-- Title & Description -->
+          <div class="form-group-modern">
+            <label class="form-label-modern">
+              <span class="label-icon">📝</span>
+              Titre de la recette
+              <span class="required-badge">Requis</span>
+            </label>
+            <input 
+              type="text" 
+              formControlName="title"
+              placeholder="ex: Tajine tunisien aux légumes..."
+              class="modern-input"
+              [class.error]="recipeForm.get('title')?.invalid && recipeForm.get('title')?.touched"
+            >
+            @if (recipeForm.get('title')?.invalid && recipeForm.get('title')?.touched) {
+              <div class="error-message-modern">Minimum 3 caractères</div>
+            }
+          </div>
+
+          <div class="form-group-modern">
+            <label class="form-label-modern">
+              <span class="label-icon">📖</span>
+              Description
+            </label>
+            <textarea 
+              formControlName="description"
+              rows="3"
+              placeholder="Décrivez votre recette en quelques mots..."
+              class="modern-textarea"
+            ></textarea>
+          </div>
+
+          <!-- Quick Stats Row -->
+          <div class="stats-row">
+            <div class="stat-input-group">
+              <div class="stat-icon">⏱️</div>
+              <div class="stat-field">
+                <input type="number" formControlName="prepTime" placeholder="Temps">
+                <span class="stat-unit">minutes</span>
+              </div>
+              <label>Préparation</label>
+            </div>
+            <div class="stat-input-group">
+              <div class="stat-icon">💰</div>
+              <div class="stat-field">
+                <input type="number" formControlName="estimedprice" placeholder="Prix">
+                <span class="stat-unit">TND</span>
+              </div>
+              <label>Coût estimé</label>
+            </div>
+            <div class="stat-input-group">
+              <div class="stat-icon">🔥</div>
+              <div class="stat-field">
+                <input type="number" formControlName="calories" placeholder="Calories">
+                <span class="stat-unit">kcal</span>
+              </div>
+              <label>Par portion</label>
+            </div>
+          </div>
+
+          <!-- Categories Row -->
+          <div class="categories-row">
+            <div class="form-group-modern">
+              <label class="form-label-modern">
+                <span class="label-icon">🍽️</span>
+                Catégorie
+              </label>
+              <select formControlName="category" class="modern-select">
+                <option value="">Sélectionnez</option>
+                @for (cat of categories; track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group-modern">
+              <label class="form-label-modern">
+                <span class="label-icon">🌍</span>
+                Cuisine
+              </label>
+              <select formControlName="cuisine" class="modern-select">
+                <option value="">Sélectionnez</option>
+                @for (cuisine of cuisines; track cuisine) {
+                  <option [value]="cuisine">{{ cuisine }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group-modern">
+              <label class="form-label-modern">
+                <span class="label-icon">⭐</span>
+                Difficulté
+              </label>
+              <div class="difficulty-selector">
+                @for (diff of difficulties; track diff) {
+                  <button 
+                    type="button"
+                    class="difficulty-btn"
+                    [class.active]="recipeForm.get('difficulty')?.value === diff"
+                    (click)="recipeForm.get('difficulty')?.setValue(diff)"
+                  >
+                    {{ getDifficultyIcon(diff) }} {{ diff }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 2: Ingredients -->
+      @if (currentStep === 2) {
+        <div class="step-panel fade-slide-in">
+          <div class="ingredients-header">
+            <div class="header-left">
+              <span class="header-emoji">🥕</span>
+              <h3>Liste des ingrédients</h3>
+            </div>
+            <button type="button" class="add-ingredient-btn" (click)="addIngredient()">
+              <span>+</span> Ajouter un ingrédient
+            </button>
+          </div>
+
+          <div class="ingredients-list" formArrayName="ingredients">
+            @for (ingredient of ingredients.controls; track ingredient; let i = $index) {
+              <div class="ingredient-card" [formGroupName]="i">
+                <div class="ingredient-number">{{ i + 1 }}</div>
+                
+                <div class="ingredient-field ingredient-name">
+                  <div class="suggestions-wrapper">
+                    <input 
+                      type="text" 
+                      formControlName="name"
+                      placeholder="Nom de l'ingrédient"
+                      autocomplete="off"
+                      (input)="inputSuggestions($event, i)"
+                      (focus)="showDropdownPerIngredient[i] = true"
+                      (blur)="hideDropdownWithDelay(i)"
+                      class="ingredient-input"
+                    >
+                    @if (suggestionsPerIngredient[i]?.length && showDropdownPerIngredient[i]) {
+                      <div class="suggestions-dropdown-modern">
+                        @for (suggestion of suggestionsPerIngredient[i]; track suggestion.id) {
+                          <div class="suggestion-item" (click)="getSeggestionsItem(suggestion, i)">
+                            <span class="suggestion-icon">{{ suggestion.icons || '🥬' }}</span>
+                            <span>{{ suggestion.name }}</span>
+                            <span class="suggestion-add">+</span>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="ingredient-field ingredient-quantity">
+                  <input 
+                    type="number" 
+                    formControlName="quantity" 
+                    placeholder="Quantité"
+                    step="0.1"
+                    class="quantity-input"
+                  >
+                </div>
+
+                <button type="button" class="remove-ingredient" (click)="removeIngredient(i)" [disabled]="ingredients.length === 1">
+                  <span>🗑️</span>
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="ingredients-tip">
+            <span class="tip-icon">💡</span>
+            <span>Astuce : Ajoutez les ingrédients dans l'ordre d'utilisation pour une meilleure lisibilité</span>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 3: Instructions -->
+      @if (currentStep === 3) {
+        <div class="step-panel fade-slide-in">
+          <div class="instructions-header">
+            <div class="header-left">
+              <span class="header-emoji">👨‍🍳</span>
+              <h3>Préparation pas à pas</h3>
+            </div>
+          </div>
+
+          <div class="form-group-modern">
+            <label class="form-label-modern">
+              <span class="label-icon">📋</span>
+              Instructions détaillées
+            </label>
+            <textarea 
+              formControlName="instructions"
+              rows="10"
+              placeholder="1) Préparez les ingrédients...
+2) Dans une grande casserole...
+3) Laissez mijoter...
+..."
+              class="modern-textarea instructions-textarea"
+            ></textarea>
+            <div class="instructions-hint">
+              <span>✍️</span> Séparez chaque étape par un saut de ligne pour une meilleure lisibilité
+            </div>
+          </div>
+
+          <div class="preview-tip">
+            <div class="preview-icon">👀</div>
+            <div class="preview-content">
+              <strong>Aperçu des instructions</strong>
+              <p>Vos instructions apparaîtront sous forme de liste numérotée sur la page de la recette</p>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Navigation Buttons -->
+      <div class="form-navigation-modern">
+        @if (currentStep > 1) {
+          <button type="button" class="nav-btn secondary" (click)="prevStep()">
+            <span class="btn-icon">←</span>
+            Retour
+          </button>
+        }
+
+        @if (currentStep < 3) {
+          <button type="button" class="nav-btn primary" (click)="nextStep()">
+            Continuer
+            <span class="btn-icon">→</span>
+          </button>
+        }
+
+        @if (currentStep === 3) {
+          <button type="submit" class="submit-btn-modern" [disabled]="recipeForm.invalid || isSubmitting">
+            @if (isSubmitting) {
+              <span class="spinner-modern"></span>
+              Publication en cours...
+            } @else {
+              <span>
+                <span class="btn-emoji">✨</span>
+                Publier ma recette
+              </span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </form>
+</div>

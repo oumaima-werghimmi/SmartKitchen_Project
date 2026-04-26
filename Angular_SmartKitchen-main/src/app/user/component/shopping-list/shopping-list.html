@@ -1,0 +1,272 @@
+<div class="gouffa-container">
+  <!-- Header with Basket Style -->
+  <div class="shopping-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-badge">
+          <span>🧺</span>
+          قفة تونسية
+          <span>🇹🇳</span>
+        </div>
+        <h1>
+          <span class="header-icon">🛒</span>
+          Shopping List
+        </h1>
+        <p class="header-subtitle">{{ getTotalItems() }} items · ${{ getTotalPrice() }}</p>
+      </div>
+      
+      <div class="header-actions">
+        <button class="action-btn pdf-btn" (click)="exportToPDF()">
+          <span class="btn-icon">📄</span>
+          Print PDF
+        </button>
+        <button class="action-btn share" (click)="shareList()">
+          <span class="btn-icon">📤</span>
+          Share
+        </button>
+        <button class="action-btn duplicate" (click)="duplicateList()">
+          <span class="btn-icon">📋</span>
+          Duplicate
+        </button>
+        <button class="action-btn clear" (click)="clearAllItems()">
+          <span class="btn-icon">🗑️</span>
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Progress Section -->
+  <div class="progress-section">
+    <div class="progress-info">
+      <span class="progress-label">📊 Shopping Progress</span>
+      <span class="progress-value">{{ getProgressPercentage() }}%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+    </div>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="search-section">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        placeholder="Search items..." 
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="updateSearch($event)"
+      >
+    </div>
+
+    <div class="filter-group">
+      <button 
+        class="filter-chip" 
+        [class.active]="selectedCategory() === 'all'"
+        (click)="updateCategory('all')">
+        🏷️ All
+      </button>
+      <button 
+        class="filter-chip" 
+        [class.active]="selectedCategory() === 'Fruits'"
+        (click)="updateCategory('Fruits')">
+        🍎 Fruits
+      </button>
+      <button 
+        class="filter-chip" 
+        [class.active]="selectedCategory() === 'Légumes'"
+        (click)="updateCategory('Légumes')">
+        🥬 Vegetables
+      </button>
+      <button 
+        class="filter-chip" 
+        [class.active]="selectedCategory() === 'Produits laitiers'"
+        (click)="updateCategory('Produits laitiers')">
+        🥛 Dairy
+      </button>
+      <button 
+        class="filter-chip" 
+        [class.active]="selectedCategory() === 'Viande'"
+        (click)="updateCategory('Viande')">
+        🥩 Meat
+      </button>
+    </div>
+
+    <div class="view-options">
+      <label class="checkbox-label">
+        <input type="checkbox" [(ngModel)]="showCompleted" (ngModelChange)="toggleShowCompleted()">
+        <span class="checkbox-custom"></span>
+        <span>✅ Show completed</span>
+      </label>
+      
+      <button class="edit-mode-btn" [class.active]="editMode()" (click)="toggleEditMode()">
+        <span class="btn-icon">✏️</span>
+        {{ editMode() ? 'Done' : 'Edit' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Item Button -->
+  <button class="add-main-btn" (click)="toggleAddForm()">
+    <span class="btn-icon">{{ showAddForm() ? '−' : '+' }}</span>
+    {{ showAddForm() ? 'Cancel' : '➕ Add New Item' }}
+  </button>
+
+  <!-- Add Form -->
+  @if (showAddForm()) {
+    <div class="add-form">
+      <h3>✨ Add New Item to Gouffa</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newItem.name" 
+            placeholder="e.g., Banana, Milk..."
+          >
+        </div>
+        
+        <div class="form-group">
+          <label>Quantity</label>
+          <input 
+            type="number" 
+            [(ngModel)]="newItem.quantity" 
+            min="0.1" 
+            step="0.1"
+          >
+        </div>
+        
+        <div class="form-group">
+          <label>Unit</label>
+          <select [(ngModel)]="newItem.unit">
+            <option value="pcs">pcs</option>
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select [(ngModel)]="newItem.category">
+            <option value="Fruits">🍎 Fruits</option>
+            <option value="Légumes">🥬 Vegetables</option>
+            <option value="Produits laitiers">🥛 Dairy</option>
+            <option value="Viande">🥩 Meat</option>
+            <option value="Autre">📦 Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="newItem.estimedPrice" 
+            step="0.01"
+            placeholder="0.00"
+          >
+        </div>
+      </div>
+
+      <div class="form-options">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="newItem.urgent">
+          <span class="checkbox-custom"></span>
+          <span>⚠️ Mark as Urgent</span>
+        </label>
+      </div>
+
+      <button class="submit-btn" (click)="addItem()">
+        <span>➕</span>
+        Add to Shopping List
+      </button>
+    </div>
+  }
+
+  <!-- Items List - Modern Cards on Gouffa Background -->
+  <div class="items-list">
+    @for (item of filteredItems; track item.id) {
+      <div class="shopping-item" [class.completed]="item.checked" [class.urgent]="item.urgent">
+        <!-- Checkbox -->
+        <div class="item-checkbox">
+          <input 
+            type="checkbox" 
+            [(ngModel)]="item.checked" 
+            (change)="toggleItem(item)"
+            [id]="'item-' + item.id"
+          >
+          <label [for]="item"></label>
+        </div>
+
+        <!-- Icon -->
+        <div class="item-icon" [style.background]="getCategoryColor(item.category)">
+          {{ item.icons || getCategoryIcon(item.category) }}
+        </div>
+
+        <!-- Item Info -->
+        <div class="item-info">
+          <div class="item-name">
+            {{ item.name }}
+            @if (item.urgent) {
+              <span class="urgent-badge">⚠️ Urgent</span>
+            }
+          </div>
+          <div class="item-details">
+            <span class="item-quantity">{{ item.quantity }} {{ item.unit }}</span>
+            @if (item.estimedPrice) {
+              <span class="item-price">{{ item.estimedPrice }}€ ({{ item.unit }})</span>
+            }
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="item-actions">
+          @if (!editMode()) {
+            <button class="urgent-btn" (click)="toggleUrgent(item)" title="Toggle Urgent">
+              ⚡
+            </button>
+          } @else {
+            <button class="qty-btn" (click)="decreaseQuantity(item)">−</button>
+            <span class="qty-display">{{ item.quantity }}</span>
+            <button class="qty-btn" (click)="increaseQuantity(item)">+</button>
+            <button class="delete-btn" (click)="deleteItem(item.id)">
+              <span>🗑️</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Empty State -->
+  @if (filteredItems.length === 0) {
+    <div class="empty-state">
+      <div class="empty-animation">🧺</div>
+      <h3>Your Gouffa is empty!</h3>
+      <p>Add some items to fill your traditional Tunisian basket</p>
+      <button class="add-first-btn" (click)="toggleAddForm()">
+        <span>➕</span>
+        Add Your First Item
+      </button>
+    </div>
+  }
+
+  <!-- Checkout Footer -->
+  @if (getTotalItems() > 0) {
+    <div class="checkout-footer">
+      <div class="checkout-info">
+        <div class="checkout-stats">
+          <span>📦 Total Items: {{ getTotalItems() }}</span>
+          <span>💰 Total: ${{ getTotalPrice() }}</span>
+        </div>
+        <button class="checkout-btn" (click)="checkout()">
+          💳 Checkout
+        </button>
+      </div>
+    </div>
+  }
+</div>

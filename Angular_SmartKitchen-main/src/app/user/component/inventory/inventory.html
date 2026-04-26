@@ -1,0 +1,172 @@
+<div class="inventory-container">
+  <!-- Header -->
+  <div class="inventory-header">
+    <div class="header-left">
+      <h1>
+        <span class="header-icon">📦</span>
+        Mon Inventaire
+      </h1>
+      <p class="header-subtitle">{{ totalItems }} ingrédients dans votre cuisine</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="action-btn primary" routerLink="dashboard/addingrediant">
+        <span class="btn-icon">➕</span>
+        Ajouter
+      </button>
+      <button class="action-btn secondary" (click)="showFilters.set(!showFilters())">
+        <span class="btn-icon">🔍</span>
+        Filtrer
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #51B46D20">📦</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getUserInfo()?.id }}</span>
+        <span class="stat-label">Total articles</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #FFB34720">⚠️</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ expiringCount }}</span>
+        <span class="stat-label">À expirer</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #FF9F4B20">📉</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ lowStockCount }}</span>
+        <span class="stat-label">Stock faible</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: #6B4F7120">💰</div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalValue }}€</span>
+        <span class="stat-label">Valeur totale</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-section">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        placeholder="Rechercher un ingrédient..." 
+        [(ngModel)]="searchIngrediant"
+        (input)="onSearchChange()"
+      >
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  @if (showFilters()) {
+    <div class="filters-panel">
+      <div class="filter-group">
+        <label>Catégorie</label>
+        <div class="category-chips">
+          @for (cat of categories; track cat.id) {
+            <button 
+              class="category-chip"
+              [class.active]="selectedCategory() === cat.id"
+              (click)="selectedCategory.set(cat.id)"
+              [style.--chip-color]="cat.color"
+            >
+              <span>{{ cat.icon }}</span>
+              <span>{{ cat.name }}</span>
+              <span class="chip-count">{{ cat.count }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Trier par</label>
+        <select class="sort-select" [(ngModel)]="sortBy">
+          <option value="name">Nom</option>
+          <option value="expiry">Date d'expiration</option>
+          <option value="quantity">Quantité</option>
+        </select>
+      </div>
+    </div>
+  }
+  @if (ingredients?.stockIngredient?.length != 0){
+    <div class="ingredients-grid">
+      @for (item of ingredients?.stockIngredient; track item.id) {
+        <div class="ingredient-card">
+          <!-- En-tête avec icône -->
+          <div class="card-header">
+            <span class="item-icon">{{ item.icons }}</span>
+            <button class="delete-btn" >✕</button>
+          </div>
+
+          <!-- Contenu -->
+          <div class="card-content">
+            <h3 class="item-name">{{ item.name }}</h3>
+            
+            <div class="item-quantity">
+              <span class="quantity-value">{{ item.quantity }}</span>
+              <span class="quantity-unit">{{ item.unit }}</span>
+            </div>
+
+            @if (item.category.toLowerCase() == "legumes") {
+              <span class="organic-badge">🌱 Légumes</span>
+            }
+            @if (item.category.toLowerCase() == "fruits") {
+              <span class="fruits-badge">🌱 Fruits</span>
+            }
+
+            <!-- Badge de statut 
+            <div class="status-badge" [style.background]="getStatusColor(item.status) + '20'" [style.color]="getStatusColor(item.status)">
+              <span>{{ getStatusIcon(item.status) }}</span>
+              <span>{{ getStatusText(item.status) }}</span>
+            </div>-->
+              
+              <div class="expiry-date" [class.urgent]="getDaysUntilExpiry(item.expireDate)">
+                <span>📅</span>
+                <span>Expire dans {{ getDaysUntilExpiry(item.expireDate) }} jours</span>
+              </div>
+            
+
+              <div class="item-price">
+                <span>💰</span>
+                <span>{{ item.estimedPrice }} €</span>
+              </div>
+
+
+            <!-- Contrôles de quantité -->
+            <div class="quantity-controls">
+              <button class="qty-btn" >−</button>
+              <span class="qty-display">{{ item.quantity }} {{ item.unit }}</span>
+              <button class="qty-btn">+</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>      
+  }
+
+ 
+  <!-- Message si aucun résultat -->
+  @if (ingredients?.stockIngredient?.length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">🥕</span>
+      <h3>Aucun ingrédient trouvé</h3>
+      <p>Essayez de modifier vos filtres ou d'ajouter un nouvel ingrédient</p>
+      <button class="add-first-btn" routerLink="/user/add-ingredient">
+        <span>➕</span>
+        Ajouter un ingrédient
+      </button>
+    </div>
+  }
+</div>

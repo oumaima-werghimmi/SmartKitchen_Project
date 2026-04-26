@@ -1,0 +1,58 @@
+<header class="main-header">
+  <div class="header-left">
+    <button class="menu-toggle">
+      <span class="material-icon">menu</span>
+    </button>
+    
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        placeholder="Rechercher une recette, un ingrédient..."
+        class="search-input"
+      >
+    </div>
+  </div>
+
+  <div class="header-right">
+    <!-- Notifications -->
+    <div class="notifications" (click)="toggleNotifications()">
+      <button class="notification-btn">
+        <span class="icon">🔔</span>
+      </button>
+      
+      @if (showNotifications) {
+        <div class="notifications-dropdown">
+          <h3>Notifications</h3>
+          @for (notif of notifications; track notif.id) {
+            <div class="notification-item" [class.unread]="!notif.read">
+              <p>{{ notif.message }}</p>
+              <span class="time">{{ notif.time }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- User Menu -->
+    <div class="user-menu">
+      <div class="user-avatar">
+        <span class="avatar-text">{{ userName.charAt(0) }}</span>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ userName }}</span>
+        <span class="user-role">Chef Cuisinier</span>
+      </div>
+      <button class="dropdown-btn">
+        <span class="icon">▼</span>
+      </button>
+
+      <div class="dropdown-menu">
+        <a routerLink="/user/profile">Profil</a>
+        <a routerLink="/user/settings">Paramètres</a>
+        <div class="divider"></div>
+        <a (click)="logout()" class="logout">Déconnexion</a>
+      </div>
+    </div>
+  </div>
+</header>

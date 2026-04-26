@@ -1,0 +1,21 @@
+<div class="stats-grid">
+  @for (stat of stats; track stat.title) {
+    <div class="stat-card" [style.borderLeft]="'4px solid ' + stat.color">
+      <div class="stat-icon" [style.background]="stat.color + '20'">
+        {{ stat.icon }}
+      </div>
+      <div class="stat-info">
+        <h3>{{ stat.title }}</h3>
+        <div class="stat-value">
+          <span class="number">{{ stat.value }}</span>
+          @if (stat.trend) {
+            <span class="trend" [class.up]="stat.trendDirection === 'up'" 
+                                 [class.down]="stat.trendDirection === 'down'">
+              {{ stat.trendDirection === 'up' ? '↑' : '↓' }} {{ stat.trend }}%
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

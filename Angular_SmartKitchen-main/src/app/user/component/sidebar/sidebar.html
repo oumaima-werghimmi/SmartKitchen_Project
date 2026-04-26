@@ -1,0 +1,99 @@
+<aside class="kitchen-sidebar" [class.collapsed]="isCollapsed">
+  <!-- Decorative elements -->
+  <div class="sidebar-decoration"></div>
+  <div class="herb-decoration herb-1">🌿</div>
+  <div class="herb-decoration herb-2">🌱</div>
+
+  <!-- Logo Section -->
+  <div class="logo-section">
+    <div class="logo-wrapper">
+      <div class="logo-icon">
+        <span class="chef-hat-icon">👨‍🍳</span>
+        <span class="kitchen-tool">🔪</span>
+      </div>
+      @if (!isCollapsed) {
+        <div class="logo-text">
+          <span class="brand-name">Chef<span class="brand-highlight">ie</span></span>
+          <span class="brand-tagline">Smart Kitchen</span>
+        </div>
+      }
+    </div>
+    <button class="collapse-toggle" (click)="toggleSidebar()" [class.rotated]="isCollapsed">
+      <span class="toggle-icon">←</span>
+    </button>
+  </div>
+
+  <!-- Chef Profile -->
+  <div class="chef-profile-card">
+    <div class="profile-avatar">
+      <div class="avatar-ring"></div>
+      <span class="avatar-emoji">👨‍🍳</span>
+      <div class="online-indicator"></div>
+    </div>
+    @if (!isCollapsed) {
+      <div class="profile-details">
+        <h3 class="chef-name">Chef {{ username }}</h3>
+        <div class="chef-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-text">Master Chef</span>
+        </div>
+        <div class="xp-container">
+          <div class="xp-bar">
+            <div class="xp-fill" style="width: 75%"></div>
+          </div>
+          <span class="xp-text">Niveau Expert</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="navigation">
+    @for (item of menuItems; track item.path) {
+      <a 
+        class="nav-link" 
+        [class.active]="activeItem === item.path"
+        (click)="setActiveItem(item.path)"
+        [style.--accent-color]="item.color"
+      >
+        <div class="nav-icon-wrapper" [style.background]="item.color + '15'">
+          <span class="nav-emoji">{{ item.icon }}</span>
+        </div>
+        @if (!isCollapsed) {
+          <span class="nav-label">{{ item.label }}</span>
+          @if (item.count) {
+            <span class="nav-count" [style.background]="item.color">{{ item.count }}</span>
+          }
+        }
+        @if (!isCollapsed) {
+          <span class="nav-arrow">→</span>
+        }
+      </a>
+    }
+  </nav>
+
+
+  <!-- Quick Action Buttons -->
+  @if (!isCollapsed) {
+    <div class="quick-actions">
+      <button class="action-btn primary" routerLink="/user/dashboard/addrecipe">
+        <span class="btn-emoji">✨</span>
+        <span>Nouvelle recette</span>
+      </button>
+      <button class="action-btn secondary" routerLink="/user/shopping-list/generate">
+        <span class="btn-emoji">📋</span>
+        <span>Liste de courses</span>
+      </button>
+    </div>
+  }
+
+  <!-- Footer with Logout -->
+  <div class="sidebar-footer">
+    <button class="logout-button" (click)="logout()">
+      <span class="logout-icon">🚪</span>
+      @if (!isCollapsed) {
+        <span class="logout-text">Déconnexion</span>
+      }
+    </button>
+  </div>
+</aside>

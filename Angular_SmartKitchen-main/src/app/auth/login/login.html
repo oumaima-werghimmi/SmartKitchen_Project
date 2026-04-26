@@ -1,0 +1,180 @@
+<div class="login-container">
+  <!-- Section gauche - Image/Illustration -->
+  <div class="login-left">
+    <div class="overlay"></div>
+    <div class="left-content">
+      <div class="chef-badge">
+        <span class="emoji">👨‍🍳</span>
+        <span>Espace Chef</span>
+      </div>
+      
+      <h1 class="welcome-title">Bienvenue dans<br>votre cuisine</h1>
+      
+      <div class="features">
+        <div class="feature-item">
+          <span class="feature-icon">📖</span>
+          <div class="feature-text">
+            <h3>200+ recettes</h3>
+            <p>Découvrez notre collection</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <span class="feature-icon">🥕</span>
+          <div class="feature-text">
+            <h3>Gestion inventaire</h3>
+            <p>Plus jamais à court</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <span class="feature-icon">📅</span>
+          <div class="feature-text">
+            <h3>Planificateur</h3>
+            <p>Organisez vos repas</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="testimonial">
+        <p class="quote">"La meilleure application pour les passionnés de cuisine"</p>
+        <div class="author">
+          <span class="stars">★★★★★</span>
+          <span>- Chef Thomas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section droite - Formulaire -->
+  <div class="login-right">
+    <div class="form-container">
+      <!-- Logo -->
+      <div class="logo">
+        <span class="logo-icon">🍳</span>
+        <span class="logo-text">Smart<span class="highlight">Kitchen</span></span>
+      </div>
+
+      <!-- Header -->
+      <div class="form-header">
+        <h2>Connexion</h2>
+        <p>Heureux de vous revoir dans votre cuisine !</p>
+      </div>
+
+      <!-- Formulaire -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email">
+            <i class="icon">📧</i>
+            Adresse email
+          </label>
+          <div class="input-wrapper">
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email"
+              placeholder="chef@cuisine.com"
+              [class.error]="email?.invalid && (email?.dirty || email?.touched)"
+            >
+            <div class="input-decoration"></div>
+          </div>
+          @if (email?.invalid && (email?.dirty || email?.touched)) {
+            <div class="error-message">
+              <span>ⓘ</span>
+              @if (email?.errors?.['required']) {
+                Email requis
+              } @else if (email?.errors?.['email']) {
+                Format email invalide
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="password">
+            <i class="icon">🔒</i>
+            Mot de passe
+          </label>
+          <div class="input-wrapper">
+            <input 
+              [type]="showPassword ? 'text' : 'password'"
+              id="password" 
+              formControlName="password"
+              placeholder="••••••••"
+              [class.error]="password?.invalid && (password?.dirty || password?.touched)"
+            >
+            <button 
+              type="button" 
+              class="password-toggle"
+              (click)="togglePassword()"
+            >
+              {{ showPassword ? '👁️' : '👁️‍🗨️' }}
+            </button>
+            <div class="input-decoration"></div>
+          </div>
+          @if (password?.invalid && (password?.dirty || password?.touched)) {
+            <div class="error-message">
+              <span>ⓘ</span>
+              @if (password?.errors?.['required']) {
+                Mot de passe requis
+              } @else if (password?.errors?.['minlength']) {
+                Minimum 6 caractères
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Options -->
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" checked>
+            <span class="checkmark"></span>
+            <span>Se souvenir de moi</span>
+          </label>
+          <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+        </div>
+
+        <!-- Error message -->
+        @if (errorMessage) {
+          <div class="alert-error">
+            <span class="alert-icon">⚠️</span>
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- Submit button -->
+        <button 
+          type="submit" 
+          class="submit-btn"
+          [disabled]="loginForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+            <div class="spinner"></div>
+            <span>Connexion en cours...</span>
+          } @else {
+            <span>Se connecter</span>
+            <span class="btn-icon">→</span>
+          }
+        </button>
+
+        <!-- Register link -->
+        <div class="register-link">
+          <p>Pas encore de compte ?</p>
+          <a routerLink="/register" class="register-btn">
+            Créer un compte
+            <span class="arrow">→</span>
+          </a>
+        </div>
+      </form>
+
+      <!-- Sécurité -->
+      <div class="security-badge">
+        <span>🔒 Connexion sécurisée</span>
+        <span>•</span>
+        <span>🛡️ Données chiffrées</span>
+      </div>
+    </div>
+  </div>
+</div>

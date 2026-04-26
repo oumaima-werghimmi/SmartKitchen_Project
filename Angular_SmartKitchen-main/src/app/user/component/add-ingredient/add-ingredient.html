@@ -1,0 +1,181 @@
+<div class="kitchen-container">
+  <!-- Decorative Background Elements -->
+  <div class="bg-ornament"></div>
+  <div class="bg-leaf leaf-1"></div>
+  <div class="bg-leaf leaf-2"></div>
+  
+  <!-- Header Section -->
+  <div class="kitchen-header">
+    <div class="header-content">
+      <div class="chef-badge">
+        <span class="chef-hat">👨‍🍳</span>
+        <span>Chefie</span>
+      </div>
+      <h1 class="welcome-title">
+        Ajouter des <span class="highlight">ingrédients</span>
+      </h1>
+      <p class="welcome-subtitle">Remplir votre Frigidare par ici</p>
+    </div>
+  </div>
+
+  <!-- Success/Error Messages -->
+  @if (showSuccess) {
+    <div class="toast-message success">
+      <div class="toast-icon">✅</div>
+      <div class="toast-text">
+        <strong>Ingrédient ajouté !</strong>
+        <p>Votre inventaire est mis à jour</p>
+      </div>
+      <button class="toast-close" (click)="showSuccess = false">X</button>
+    </div>
+  }
+  
+  @if (showFailure) {
+    <div class="toast-message error">
+      <div class="toast-icon">⚠️</div>
+      <div class="toast-text">
+        <strong>Oups !</strong>
+        <p>Vérifiez les informations saisies</p>
+      </div>
+      <button class="toast-close" (click)="showFailure = false">X</button>
+    </div>
+  }
+
+  <!-- Main Form Card -->
+  <div class="form-card">
+    <div class="card-pattern"></div>
+    
+    <div class="form-header">
+      <div class="header-icon-wrapper">
+        <span class="header-icon">🥕</span>
+      </div>
+      <h2>Nouvel ingrédient</h2>
+      <p>Remplissez les informations ci-dessous</p>
+    </div>
+
+    <form [formGroup]="ingredientForm" (ngSubmit)="onSubmit()">
+      <div class="form-fields">
+        
+        <!-- Name Field -->
+        <div class="input-group">
+          <label class="input-label">
+            <span class="label-emoji">🌿</span>
+            Nom de l'ingrédient
+            <span class="required">*</span>
+          </label>
+          <div class="input-container">
+            <input 
+              type="text" 
+              formControlName="name"
+              placeholder="ex: Tomates cerises, Poulet fermier, Lait d'amande..."
+              autocomplete="off"
+              (click)="inputSuggestions()"
+              (focus)="showDropdown = true"
+              class="kitchen-input"
+            >
+            <div class="input-underline"></div>
+          </div>
+          
+          <!-- Suggestions -->
+          @if (suggestions.length != 0 && showDropdown) {
+            <div class="suggestions-panel">
+              <div class="suggestions-header">
+                <span>💡 Suggestions</span>
+              </div>
+              @for (suggestion of suggestions; track suggestion.id) {
+                <div class="suggestion-row" (click)="getSeggestionsItem(suggestion)">
+                  <span class="suggestion-emoji">{{ suggestion.icons || '🥬' }}</span>
+                  <span class="suggestion-name">{{ suggestion.name }}</span>
+                  <span class="suggestion-action">Ajouter →</span>
+                </div>
+              }
+            </div>
+          }
+          
+          @if (ingredientForm.get('name')?.touched && ingredientForm.get('name')?.invalid) {
+            <div class="field-error">
+              <span>🔔</span> Le nom est requis (minimum 2 caractères)
+            </div>
+          }
+        </div>
+
+        <!-- Row for Quantity & Expiration -->
+        <div class="form-row">
+          <!-- Quantity -->
+          <div class="input-group half">
+            <label class="input-label">
+              <span class="label-emoji">⚖️</span>
+              Quantité
+            </label>
+            <div class="input-container">
+              <input 
+                type="number" 
+                formControlName="quantity"
+                min="0" 
+                step="0.5"
+                class="kitchen-input"
+                placeholder="0"
+              >
+              <div class="input-underline"></div>
+            </div>
+            @if (ingredientForm.get('quantity')?.touched && ingredientForm.get('quantity')?.invalid) {
+              <div class="field-error">⚠️ Quantité invalide</div>
+            }
+          </div>
+
+          <!-- Expiration Date -->
+          <div class="input-group half">
+            <label class="input-label">
+              <span class="label-emoji">📅</span>
+              Date d'expiration
+              <span class="required">*</span>
+            </label>
+            <div class="input-container">
+              <input 
+                type="date" 
+                formControlName="expirations"
+                [min]="minDate"
+                class="kitchen-input date-picker"
+              >
+              <div class="input-underline"></div>
+            </div>
+            @if (ingredientForm.get('expirations')?.touched && ingredientForm.get('expirations')?.invalid) {
+              <div class="field-error">⚠️ Date d'expiration requise</div>
+            }
+          </div>
+        </div>
+
+        <!-- Kitchen Tip Card -->
+        <div class="tip-card">
+          <div class="tip-icon">💡</div>
+          <div class="tip-content">
+            <strong>Astuce anti-gaspillage</strong>
+            <p>Ajoutez vos ingrédients avec leurs dates pour recevoir des alertes et cuisiner avant péremption.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="btn-loader">
+              <span class="spinner"></span>
+              Ajout en cours...
+            </span>
+          } @else {
+            <span>
+              <span class="btn-emoji">✨</span>
+              Ajouter à mon stock
+            </span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Decorative Elements -->
+  <div class="deco-spice spice-1">🌶️</div>
+  <div class="deco-spice spice-2">🧄</div>
+  <div class="deco-spice spice-3">🧅</div>
+</div>

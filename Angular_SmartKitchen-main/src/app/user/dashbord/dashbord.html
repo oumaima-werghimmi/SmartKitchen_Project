@@ -1,0 +1,15 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Header -->
+    <app-header [userName]="userName"></app-header>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      <router-outlet/>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<div class="recipes-card">
+  <div class="card-header">
+    <h2>Recettes récentes</h2>
+    <a routerLink="/user/recipes" class="view-all">Voir tout →</a>
+  </div>
+
+  <div class="recipes-list">
+    @for (recipe of recipes; track recipe.id) {
+      <div class="recipe-item">
+        <div class="recipe-icon">{{ recipe.image }}</div>
+        <div class="recipe-info">
+          <h3>{{ recipe.name }}</h3>
+          <div class="recipe-meta">
+            <span class="time">⏱️ {{ recipe.prepTime }} min</span>
+            <span class="difficulty" [class]="recipe.difficulty.toLowerCase()">
+              {{ recipe.difficulty }}
+            </span>
+            <span class="category">{{ recipe.category }}</span>
+          </div>
+        </div>
+        <button 
+          class="favorite-btn" 
+          [class.active]="recipe.isFavorite"
+          (click)="toggleFavorite(recipe)"
+        >
+          {{ recipe.isFavorite ? '❤️' : '🤍' }}
+        </button>
+      </div>
+    }
+  </div>
+</div>
